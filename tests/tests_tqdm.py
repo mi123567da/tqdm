@@ -257,6 +257,14 @@ def test_format_meter():
     assert format_meter(1, None, 12, ncols=0, bar_format="{desc}", prefix=long_desc) == long_desc
 
 
+@mark.parametrize('total', [2, None])
+@mark.parametrize('bar_format', [None, '{desc}', '{desc}{bar}'])
+def test_format_meter_ansi_wide(total, bar_format):
+    prefix = "\033[31m" + "中" * 9 + "\033[0m"
+    meter = tqdm.format_meter(1, total, 1, ncols=4, prefix=prefix, bar_format=bar_format)
+    assert meter == "\033[31m中中\033[0m"
+
+
 def test_ANSI_escape_codes():
     ansi = {'BOLD': '\033[1m', 'RED': '\033[91m', 'END': '\033[0m'}
     desc_raw = '{BOLD}{RED}Colored{END} description'

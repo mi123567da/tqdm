@@ -348,15 +348,25 @@ def disp_len(data):
 
 def disp_trim(data, length):
     """
-    Trim a string which may contain ANSI control characters.
+    Trim to at most `length` display columns, keeping ANSI sequences intact.
     """
-    if len(data) == disp_len(data):
+    if data.isascii() and '\033' not in data:
         return data[:length]
 
-    ansi_present = bool(RE_ANSI.search(data))
-    while disp_len(data) > length:  # carefully delete one char at a time
-        data = data[:-1]
-    if ansi_present and bool(RE_ANSI.search(data)):
-        # assume ANSI reset is required
-        return data if data.endswith("\033[0m") else data + "\033[0m"
+    end = 0
+    ansi_present = False
+    while end < len(data):
+        ch = data[end]
+        if ch == '\033' and (match := RE_ANSI.match(data, end)):
+            ansi_present = True
+            end = match.end()
+            continue
+        length -= 2 if east_asian_width(ch) in 'FW' else 1
+        if length < 0:
+            break
+        end += 1
+
+    data = data[:end]
+    if ansi_present and not data.endswith("\033[0m"):
+        data += "\033[0m"
     return data

@@ -4,7 +4,20 @@ from typing import Optional
 
 from pytest import warns
 
-from tqdm.utils import envwrap
+from tqdm.utils import disp_len, disp_trim, envwrap
+
+
+def test_disp_trim_ansi_wide():
+    red, reset = "\033[31m", "\033[0m"
+    text = red + "中" * 9 + reset
+    # The extra columns of the wide characters cancel out the escape bytes.
+    assert len(text) == disp_len(text) == 18
+    assert disp_trim(text, 4) == red + "中中" + reset
+    assert disp_trim(text, 17) == red + "中" * 8 + reset
+    assert disp_trim(text, 18) == text
+    assert disp_trim("A" + text, 4) == "A" + red + "中" + reset
+    assert disp_trim("AB" + text, 1) == "A"
+    assert disp_trim(text * 1024, 22) == text + red + "中中" + reset
 
 
 def test_envwrap_none_default(monkeypatch):
