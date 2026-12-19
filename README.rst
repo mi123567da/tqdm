@@ -9,6 +9,8 @@ tqdm
 
 |LICENCE| |OpenHub-Status| |colab-demo| |binder-demo| |awesome-python|
 
+`中文说明（彩色宽字符裁切） <README.zh-CN.md>`__
+
 ``tqdm`` derives from the Arabic word *taqaddum* (تقدّم) which can mean "progress,"
 and is an abbreviation for "I love you so much" in Spanish (*te quiero demasiado*).
 
